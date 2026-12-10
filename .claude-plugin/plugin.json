@@ -1,0 +1,15 @@
+{
+  "name": "ryu-skills",
+  "version": "0.1.0",
+  "description": "Jacky Yang's personal Claude Code skill collection.",
+  "author": {
+    "name": "Jacky Yang"
+  },
+  "homepage": "https://github.com/JackyYangxx/ryu-skills",
+  "repository": "https://github.com/JackyYangxx/ryu-skills",
+  "keywords": [
+    "claude-code",
+    "skills",
+    "skill-curator"
+  ]
+}

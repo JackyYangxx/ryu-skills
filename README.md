@@ -1,79 +1,83 @@
-# skill-curator
+# ryu-skills
 
-A Claude Code skill for auditing and curating installed skills.
+Jacky Yang 的个人 Claude Code skill 合集。仓库本身是一个 Claude Code 插件市场（marketplace），所有技能放在 `skills/` 下，按插件安装后即可在任意项目中使用。
 
-It scans personal, project, and plugin skills, estimates usage over a 6-month window, checks for updates, and generates a single-file HTML checklist. You decide what to keep. It never deletes or updates anything without explicit confirmation.
+## 技能一览
 
-## What it does
+| 技能 | 说明 | 典型触发 |
+|---|---|---|
+| [`skill-curator`](skills/skill-curator/) | 审计本机已安装的 Claude Code skills：统计半年使用情况、检查上游更新、生成单文件 HTML 清单，确认后备份并安全删除。 | 「skills 太多了」「哪些 skill 没用过」「skills 有没有更新」 |
 
-- Inventories `~/.claude/skills`, `<project>/.claude/skills`, and installed plugins.
-- Merges usage from `~/.claude.json` → `skillUsage`, session transcripts (`~/.claude/projects/**/*.jsonl`), and slash-command history (`~/.claude/history.jsonl`).
-- Checks plugin versions against marketplace manifests, and compares upstream `SKILL.md` for skills tracked in `~/.agents/.skill-lock.json`.
-- Produces an HTML checklist: checked = keep, unchecked = deletion candidate. You can search, select by group, export a `skill-selection.json`, and preview delete/update commands.
-- Applies a selection with `scripts/apply_selection.py`: dry-run by default, full backup before the first deletion, one-by-one deletion with per-item verification.
-- Plugin-provided skills are read-only (they cannot be removed individually), and the curator never deletes itself.
+## 安装
 
-## Install
+### 方式一：作为插件安装（推荐）
 
-Clone the repo somewhere and link or copy it into your personal skills directory:
-
-```bash
-git clone https://github.com/JackyYangxx/skill-curator.git ~/Documents/skill-curator
-mkdir -p ~/.claude/skills
-ln -s ~/Documents/skill-curator ~/.claude/skills/skill-curator
-```
-
-Or copy it:
-
-```bash
-cp -R ~/Documents/skill-curator ~/.claude/skills/skill-curator
-```
-
-Restart Claude Code so the skill list refreshes.
-
-## Usage
-
-Invoke it explicitly:
+在 Claude Code 中执行：
 
 ```text
-/skill-curator
+/plugin marketplace add JackyYangxx/ryu-skills
+/plugin install ryu-skills@ryu-skills
 ```
 
-Or just describe the task:
+装好后技能带插件命名空间：`/ryu-skills:skill-curator`，也可以直接用自然语言描述任务让它自动触发。
 
-- "帮我清理一下半年没用的 skills"
-- "看看我安装的 skills 有没有更新"
-- "skills 太多了，先给我一个清单，我确认后再删"
-
-Typical flow:
-
-1. The skill runs `scripts/audit_skills.py` and opens an HTML checklist.
-2. You review it and click **导出选择** (export selection).
-3. Give the downloaded `skill-selection-*.json` back to Claude.
-4. Claude runs `scripts/apply_selection.py` as a dry run and shows the planned deletions plus the backup path.
-5. Only after you confirm does it delete, one item at a time, verifying each path.
-
-## Requirements
-
-- Python 3.8+
-- Claude Code
-- `claude` CLI for plugin update checks (optional; the audit falls back gracefully)
-- Network access for update checks; add `--no-refresh` for an offline run
-
-## Files
+更新：
 
 ```text
-SKILL.md
-scripts/audit_skills.py
-scripts/apply_selection.py
-evals/evals.json
+/plugin update ryu-skills@ryu-skills
 ```
 
-## Notes and limitations
+> 插件更新需要重启 Claude Code 才会生效。
 
-- The audit itself is read-only.
-- Session transcripts are typically retained for about 35 days. `~/.claude.json` → `skillUsage` supplies older last-used timestamps, but "no record" still does not prove a skill was never used.
-- Update checks compare `SKILL.md` only; changes in bundled scripts or references are not detected.
-- `claude plugin marketplace update` can be slow. If it times out, the checklist warns and uses cached marketplace metadata; re-run later for fresher version data.
-- Personal skills that are not in `~/.agents/.skill-lock.json` are marked as untracked and need a manual update check.
-- Running `npx skills update` can recreate symlinks from `~/.agents/.skill-lock.json`, including skills you deleted earlier. Re-check `~/.claude/skills` after running it.
+### 方式二：手动链接（开发调试用）
+
+```bash
+git clone https://github.com/JackyYangxx/ryu-skills.git ~/Documents/ryu-skills
+ln -s ~/Documents/ryu-skills/skills/skill-curator ~/.claude/skills/skill-curator
+```
+
+重启 Claude Code 后生效。之后修改 `SKILL.md` 不需要重新安装。
+
+## 仓库结构
+
+```text
+ryu-skills/
+├── .claude-plugin/
+│   ├── marketplace.json   # 市场清单：声明本仓库提供哪些插件
+│   └── plugin.json        # 插件 manifest：版本、作者、仓库地址
+├── skills/                # 所有技能，一个技能一个目录
+│   └── skill-curator/
+│       ├── SKILL.md       # 技能定义（name / description / 工作流）
+│       ├── README.md      # 人类可读的说明与使用细节
+│       ├── scripts/       # 技能依赖的脚本
+│       └── evals/         # 行为评估用例
+├── README.md
+└── .gitignore
+```
+
+## 新增技能
+
+1. 新建 `skills/<skill-name>/SKILL.md`，frontmatter 至少包含：
+
+   ```yaml
+   ---
+   name: <skill-name>        # 必须与目录名一致
+   description: ...          # 写清楚触发场景，决定什么时候自动启用
+   ---
+   ```
+
+2. 需要脚本、参考资料时放在同一目录（如 `scripts/`、`references/`），并在 `SKILL.md` 里写明用法。
+3. 可选：加 `evals/evals.json` 做行为回归。
+4. 在「技能一览」表格里补一行，并可加 `skills/<skill-name>/README.md` 写详细说明。
+5. 修改 `.claude-plugin/plugin.json` 和 `.claude-plugin/marketplace.json` 里的 `version`，提交推送；使用者用 `/plugin update` 拉取。
+
+## 约定
+
+- 一个技能一个目录，目录名与 `SKILL.md` 里的 `name` 一致。
+- `description` 描述「什么时候用」而不是「有什么功能」，触发准确率靠它。
+- 涉及删除、修改用户环境的技能默认 dry-run，执行前必须让用户确认。
+- 脚本用相对自身的路径定位资源，保证手动安装和插件安装都能正常运行。
+
+## License
+
+个人仓库，暂未声明开源许可证。如需复用请联系作者。
