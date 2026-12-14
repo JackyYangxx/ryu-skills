@@ -7,6 +7,7 @@ Jacky Yang 的个人 Claude Code skill 合集。仓库本身是一个 Claude Cod
 | 技能 | 说明 | 典型触发 |
 |---|---|---|
 | [`skill-curator`](skills/skill-curator/) | 审计本机已安装的 Claude Code skills：统计半年使用情况、检查上游更新、生成单文件 HTML 清单，确认后备份并安全删除。 | 「skills 太多了」「哪些 skill 没用过」「skills 有没有更新」 |
+| [`html-ppt-review`](skills/html-ppt-review/) | 给静态 HTML PPT 注入离线批注/直接修改/全屏演示层：划词批注、改文字、调字号颜色、加粗、播放投影、导出 Markdown/HTML。 | 「给 PPT 加批注」「改一下这页」「调字号/颜色」「加个播放/投影」 |
 
 ## 安装
 
@@ -19,7 +20,7 @@ Jacky Yang 的个人 Claude Code skill 合集。仓库本身是一个 Claude Cod
 /plugin install ryu-skills@ryu-skills
 ```
 
-装好后技能带插件命名空间：`/ryu-skills:skill-curator`，也可以直接用自然语言描述任务让它自动触发。
+装好后技能带插件命名空间：`/ryu-skills:skill-curator`、`/ryu-skills:html-ppt-review`，也可以直接用自然语言描述任务让它自动触发。
 
 更新：
 
@@ -34,6 +35,7 @@ Jacky Yang 的个人 Claude Code skill 合集。仓库本身是一个 Claude Cod
 ```bash
 git clone https://github.com/JackyYangxx/ryu-skills.git ~/Documents/ryu-skills
 ln -s ~/Documents/ryu-skills/skills/skill-curator ~/.claude/skills/skill-curator
+ln -s ~/Documents/ryu-skills/skills/html-ppt-review ~/.claude/skills/html-ppt-review
 ```
 
 重启 Claude Code 后生效。之后修改 `SKILL.md` 不需要重新安装。
@@ -46,11 +48,17 @@ ryu-skills/
 │   ├── marketplace.json   # 市场清单：声明本仓库提供哪些插件
 │   └── plugin.json        # 插件 manifest：版本、作者、仓库地址
 ├── skills/                # 所有技能，一个技能一个目录
-│   └── skill-curator/
-│       ├── SKILL.md       # 技能定义（name / description / 工作流）
-│       ├── README.md      # 人类可读的说明与使用细节
-│       ├── scripts/       # 技能依赖的脚本
-│       └── evals/         # 行为评估用例
+│   ├── skill-curator/
+│   │   ├── SKILL.md       # 技能定义（name / description / 工作流）
+│   │   ├── README.md      # 人类可读的说明与使用细节
+│   │   ├── scripts/       # 技能依赖的脚本
+│   │   └── evals/         # 行为评估用例
+│   └── html-ppt-review/
+│       ├── SKILL.md
+│       ├── assets/        # 注入到 HTML 的样式/脚本
+│       ├── references/    # 定制说明
+│       ├── scripts/       # 注入与本地预览脚本
+│       └── evals/
 ├── README.md
 └── .gitignore
 ```

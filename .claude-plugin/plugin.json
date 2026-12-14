@@ -1,6 +1,6 @@
 {
   "name": "ryu-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Jacky Yang's personal Claude Code skill collection.",
   "author": {
     "name": "Jacky Yang"
@@ -10,6 +10,7 @@
   "keywords": [
     "claude-code",
     "skills",
-    "skill-curator"
+    "skill-curator",
+    "html-ppt-review"
   ]
 }
