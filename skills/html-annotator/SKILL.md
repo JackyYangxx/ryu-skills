@@ -45,6 +45,7 @@ The engine supports:
 
 - text selection → “添加批注” popover → comment modal;
 - a sidebar with locate / edit / delete;
+- clicking anywhere on the page outside the toolbar/sidebar closes the sidebar;
 - persistent highlights via the CSS Custom Highlight API;
 - per-document `localStorage` persistence;
 - JSON export/import (for sharing) and Markdown export (for review);

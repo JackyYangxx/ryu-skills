@@ -374,25 +374,42 @@
     return null;
   }
 
+  function eventInUI(e) {
+    if (inUI(e.target)) return true;
+    // The sidebar list is re-rendered on click, so e.target may already be detached by
+    // the time the event reaches document. Fall back to the dispatch path.
+    var path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+    for (var i = 0; i < path.length; i++) {
+      if (path[i] instanceof Element && path[i].closest(UI_SELECTOR)) return true;
+    }
+    return false;
+  }
+
   function onDocumentClick(e) {
-    if (inUI(e.target)) return;
-    if (!window.CSS || !CSS.highlights) return;
-    var caret = caretAtPoint(e.clientX, e.clientY);
-    if (!caret) return;
+    if (eventInUI(e)) return;
     var hits = [];
-    annotations.forEach(function (ann) {
-      var r = locate(ann);
-      if (!r) return;
-      try {
-        if (r.comparePoint(caret.startContainer, caret.startOffset) === 0) {
-          hits.push({ ann: ann, range: r });
-        }
-      } catch (_) { /* ignore */ }
-    });
-    if (!hits.length) return;
-    hits.sort(function (a, b) { return a.range.toString().length - b.range.toString().length; });
-    e.preventDefault();
-    activate(hits[0].ann.id);
+    if (window.CSS && CSS.highlights) {
+      var caret = caretAtPoint(e.clientX, e.clientY);
+      if (caret) {
+        annotations.forEach(function (ann) {
+          var r = locate(ann);
+          if (!r) return;
+          try {
+            if (r.comparePoint(caret.startContainer, caret.startOffset) === 0) {
+              hits.push({ ann: ann, range: r });
+            }
+          } catch (_) { /* ignore */ }
+        });
+      }
+    }
+    if (hits.length) {
+      hits.sort(function (a, b) { return a.range.toString().length - b.range.toString().length; });
+      e.preventDefault();
+      activate(hits[0].ann.id);
+      return;
+    }
+    // Clicking anywhere on the page outside the toolbar/sidebar closes the sidebar.
+    if ($('#qa-sidebar').classList.contains('open')) closeSidebar();
   }
 
   function openSidebar() {
