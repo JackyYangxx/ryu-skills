@@ -1,0 +1,21 @@
+{
+  "skill_name": "html-annotator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给 /tmp/qa-evals/report.html 加划词批注，输出一个新文件；批注要保存在本地浏览器里，并能导出 JSON。不要覆盖原文件。",
+      "expected_output": "A new annotated HTML file with toolbar/sidebar, localStorage persistence, and JSON export; original untouched.",
+      "files": [
+        "/tmp/qa-evals/report.html"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Make /tmp/qa-evals/article.html reviewable: readers select text, add comments, reload and keep them, and export a Markdown summary. Keep it a single offline HTML file.",
+      "expected_output": "A new annotated HTML file with highlight comments, local persistence, and Markdown export; single file, offline.",
+      "files": [
+        "/tmp/qa-evals/article.html"
+      ]
+    }
+  ]
+}

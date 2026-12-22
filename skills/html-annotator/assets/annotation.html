@@ -1,0 +1,51 @@
+<div id="qa-root" data-qa-ignore>
+<div id="qa-toolbar" role="toolbar" aria-label="批注工具">
+  <button type="button" id="qa-toggle-list" class="qa-btn qa-btn-primary" title="查看批注列表；选中正文文字后点击“添加批注”">
+    批注<span id="qa-count">0</span>
+  </button>
+  <div id="qa-menu-wrap">
+    <button type="button" id="qa-menu-btn" class="qa-btn" aria-haspopup="true" aria-expanded="false" title="导出、导入或清空批注">
+      更多 ▾
+    </button>
+    <div id="qa-menu" hidden>
+      <button type="button" id="qa-export-md">导出 Markdown</button>
+      <button type="button" id="qa-export-json">导出 JSON</button>
+      <button type="button" id="qa-import-json">导入 JSON</button>
+      <button type="button" id="qa-clear" class="qa-btn-danger">清空全部批注</button>
+    </div>
+  </div>
+</div>
+
+<aside id="qa-sidebar" aria-hidden="true" aria-label="批注列表">
+  <div class="qa-sidebar-head">
+    <div>
+      <div class="qa-sidebar-title">批注</div>
+      <div class="qa-sidebar-sub">划词后点击“添加批注”，批注自动保存在本机浏览器</div>
+    </div>
+    <button type="button" id="qa-sidebar-close" aria-label="关闭批注列表">×</button>
+  </div>
+  <div id="qa-list"></div>
+</aside>
+
+<div id="qa-popover" hidden>
+  <button type="button" id="qa-add-btn">＋ 添加批注</button>
+</div>
+
+<div id="qa-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qa-modal-title">
+  <div class="qa-modal-backdrop"></div>
+  <div class="qa-modal-card">
+    <div class="qa-modal-title" id="qa-modal-title">添加批注</div>
+    <div class="qa-modal-quote" id="qa-modal-quote"></div>
+    <label class="qa-modal-label" for="qa-comment">批注内容</label>
+    <textarea id="qa-comment" placeholder="请输入批注内容…"></textarea>
+    <div class="qa-modal-hint">Ctrl/⌘ + Enter 保存，Esc 取消</div>
+    <div class="qa-modal-actions">
+      <button type="button" id="qa-modal-cancel" class="qa-btn">取消</button>
+      <button type="button" id="qa-modal-save" class="qa-btn qa-btn-primary">保存批注</button>
+    </div>
+  </div>
+</div>
+
+<div id="qa-toast" role="status" aria-live="polite"></div>
+<input type="file" id="qa-file-input" accept="application/json,.json" hidden>
+</div>
